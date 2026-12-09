@@ -11,6 +11,7 @@ import GraphicalEffects 1.0
 import QwtQuick2 1.0
 import CaptureErrorPlotDataModel 1.0
 import CaptureSaturationPlotDataModel 1.0
+import Theme 1.0
 
 Column {
     property alias fastForwardButton: fastForwardButton
@@ -104,7 +105,7 @@ Column {
     Rectangle {
         width: 640
         height: childrenRect.height
-        color: "#ffffff"
+        color: Theme.panelColor
 
         TextField {
             id: deviceNameTextField
@@ -436,7 +437,7 @@ Column {
                 canvasItem.clip: true
                 xBottomAxisVisible: true
                 yLeftAxisVisible: false
-                backgroundColor: "Cornsilk"
+                backgroundColor: Theme.plotBackgroundColor
                 yLeftAxisRange: Qt.vector2d(-900, 900)
 
                 Component.onCompleted: {
@@ -520,7 +521,7 @@ Column {
                 canvasItem.clip: true
                 xBottomAxisVisible: true
                 yLeftAxisVisible: false
-                backgroundColor: "Cornsilk"
+                backgroundColor: Theme.plotBackgroundColor
 
                 property real yaxis_min: 0
                 property real yaxis_high: 725

@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.12
 import TableModel 1.0
 import TableModelColumn 1.0
 import Qt.labs.qmlmodels 1.0
+import Theme 1.0
 
 Dialog {
     id: root
@@ -411,7 +412,7 @@ Dialog {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
 
-                        color: (row % 2) == 0 ? 'white' : '#fefefe'
+                        color: (row % 2) == 0 ? Theme.loupeEvenColor : Theme.loupeOddColor
                         property real overlayColorOpacity: 0.5
                         property alias overlayVisible: overlay.visible
                         property alias text: textLabel.text
@@ -425,7 +426,7 @@ Dialog {
                             font.bold: column === 0 || column === 1
                             font.pixelSize: 13
                             font.family: "Courier New"
-                            color: (column === 0 || column === 1) ? 'black' : decoration
+                            color: (column === 0 || column === 1 || String(decoration).toLowerCase() === '#000000') ? Theme.textColor : decoration
                         }
 
                         Rectangle {

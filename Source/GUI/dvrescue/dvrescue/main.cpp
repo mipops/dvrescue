@@ -200,6 +200,8 @@ int main(int argc, char *argv[])
         return utils;
     });
 
+    qmlRegisterSingletonType(QUrl(QStringLiteral("qrc:/Theme.qml")), "Theme", 1, 0, "Theme");
+
     QQmlApplicationEngine engine;
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     engine.addImportPath("qrc:/qt5");

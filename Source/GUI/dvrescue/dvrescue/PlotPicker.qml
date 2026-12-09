@@ -6,6 +6,7 @@ import Qt.labs.settings 1.0
 import Launcher 0.1
 import FileUtils 1.0
 import QwtQuick2 1.0
+import Theme 1.0
 
 QwtQuick2PlotPicker {
     id: picker
@@ -38,6 +39,7 @@ QwtQuick2PlotPicker {
 
     Text {
         id: overlayText
+        color: Theme.textColor
         parent: canvasItem
 
         property int maxX: canvasItem.width - width

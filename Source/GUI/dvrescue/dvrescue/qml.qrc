@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>main.qml</file>
+        <file>Theme.qml</file>
         <file>CapturePage.qml</file>
         <file>DevicesModelUpdater.qml</file>
         <file>DevicesModel.qml</file>

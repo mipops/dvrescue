@@ -8,6 +8,7 @@ import QtQml 2.12
 import Qt.labs.qmlmodels 1.0
 import MediaInfo 1.0
 import FileUtils 1.0
+import Theme 1.0
 
 Rectangle {
     color: 'transparent'
@@ -151,8 +152,8 @@ Rectangle {
                     TextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
@@ -163,7 +164,7 @@ Rectangle {
                             anchors.left: parent.left
                             anchors.leftMargin: 2
 
-                            icon.color: "black"
+                            icon.color: Theme.iconColor
                             icon.source: "/icons/exit.svg"
                             implicitHeight: parent.height
                             implicitWidth: implicitHeight
@@ -192,8 +193,8 @@ Rectangle {
                         id: statusDelegate
                         implicitWidth: 100
                         implicitHeight: 20
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
 
                         color: (row % 2) == 0 ? evenColor : oddColor
                         property real overlayColorOpacity: 0.5
