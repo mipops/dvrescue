@@ -39,10 +39,9 @@ jobs:
 
     - name: Install qwt-qt5
       run: |
-        curl -L https://raw.githubusercontent.com/Homebrew/homebrew-core/56cd02e96876d1fb5b9ae951d605585fe8d614de/Formula/qwt.rb -o /opt/homebrew/Library/Taps/homebrew/homebrew-core/Formula/q/qwt.rb
-        git -C /opt/homebrew/Library/Taps/homebrew/homebrew-core add Formula/q/qwt.rb
-        git -C /opt/homebrew/Library/Taps/homebrew/homebrew-core commit -m "Formula/q/qwt.rb 6.2.0 for Qt5"
-        HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1 brew install qwt
+        brew tap-new --no-git local/qwt5
+        curl -fL https://raw.githubusercontent.com/Homebrew/homebrew-core/56cd02e96876d1fb5b9ae951d605585fe8d614de/Formula/qwt.rb -o "$(brew --repository local/qwt5)/Formula/qwt.rb"
+        HOMEBREW_NO_AUTO_UPDATE=1 brew install local/qwt5/qwt
 
     - name: Set Qt5 environment path
       run: |
@@ -107,6 +106,12 @@ jobs:
       with:
         version: ${{ matrix.qt_version }}
         modules: ${{ matrix.qt_modules }}
+
+    - name: Remove AGL from Qt build files (no longer in the macOS SDK)
+      run: |
+        QT_PREFIX="$(qmake -query QT_INSTALL_PREFIX)"
+        files=$(grep -rl --include='*.conf' --include='*.pri' --include='*.prf' --include='*.prl' -- '-framework AGL' "$QT_PREFIX" || true)
+        if [ -n "$files" ]; then echo "$files" | xargs sed -i '' 's/ *-framework AGL//g'; fi
 
     - name: Install qwt
       run: |
@@ -258,6 +263,12 @@ jobs:
       run: |
         echo "/usr/local/opt/qt6/bin" >> $GITHUB_PATH
 
+    - name: Remove AGL from Qt build files (no longer in the macOS SDK)
+      run: |
+        QT_PREFIX="$(qmake -query QT_INSTALL_PREFIX)"
+        files=$(grep -rl --include='*.conf' --include='*.pri' --include='*.prf' --include='*.prl' -- '-framework AGL' "$QT_PREFIX" || true)
+        if [ -n "$files" ]; then echo "$files" | xargs sed -i '' 's/ *-framework AGL//g'; fi
+
     - name: Build qwt
       run: |
         git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
@@ -311,7 +322,7 @@ jobs:
           - qt_version: "5.15.*"
             qt_packages: "libxkbcommon-dev libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0"
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env: ${{ matrix.env }}
 
@@ -330,7 +341,7 @@ jobs:
             submodule update --init --force --recursive --depth=1
 
     - name: Install Python 3.10 version
-      uses: actions/setup-python@v1
+      uses: actions/setup-python@v5
       with:
         python-version: '3.10'
         architecture: 'x64'
@@ -395,7 +406,7 @@ jobs:
             qt_modules: "qtmultimedia qt5compat qtshadertools"
             qt_packages: "libxkbcommon-dev libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0"
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env: ${{ matrix.env }}
 
@@ -414,7 +425,7 @@ jobs:
             submodule update --init --force --recursive --depth=1
 
     - name: Install Python 3.10 version
-      uses: actions/setup-python@v1
+      uses: actions/setup-python@v5
       with:
         python-version: '3.10'
         architecture: 'x64'
@@ -613,7 +624,7 @@ jobs:
       shell: pwsh
       run: |
         Set-Location ..
-        $json = $(curl -L -H "Accept: application/vnd.github+json" https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest)
+        $json = $(curl -L -H "Accept: application/vnd.github+json" https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/363116009)
         $ffmpeg_name = $($json | jq -r '.assets[] | select(.name | endswith("-win64-gpl-shared-7.1.zip")).name | sub("\\.zip$";"")')
         $ffmpeg_url = $($json | jq -r '.assets[] | select(.name | endswith("-win64-gpl-shared-7.1.zip")).browser_download_url')
         Invoke-WebRequest -Uri "$ffmpeg_url" -OutFile "$ffmpeg_name.zip"
@@ -708,7 +719,7 @@ jobs:
       shell: pwsh
       run: |
         Set-Location ..
-        $json = $(curl -L -H "Accept: application/vnd.github+json" https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest)
+        $json = $(curl -L -H "Accept: application/vnd.github+json" https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/363116009)
         $ffmpeg_name = $($json | jq -r '.assets[] | select(.name | endswith("-win64-gpl-shared-7.1.zip")).name | sub("\\.zip$";"")')
         $ffmpeg_url = $($json | jq -r '.assets[] | select(.name | endswith("-win64-gpl-shared-7.1.zip")).browser_download_url')
         Invoke-WebRequest -Uri "$ffmpeg_url" -OutFile "$ffmpeg_name.zip"
@@ -802,7 +813,7 @@ jobs:
       shell: pwsh
       run: |
         Set-Location ..
-        $json = $(curl -L -H "Accept: application/vnd.github+json" https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest)
+        $json = $(curl -L -H "Accept: application/vnd.github+json" https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/363116009)
         $ffmpeg_name = $($json | jq -r '.assets[] | select(.name | endswith("-win64-gpl-shared-7.1.zip")).name | sub("\\.zip$";"")')
         $ffmpeg_url = $($json | jq -r '.assets[] | select(.name | endswith("-win64-gpl-shared-7.1.zip")).browser_download_url')
         Invoke-WebRequest -Uri "$ffmpeg_url" -OutFile "$ffmpeg_name.zip"
