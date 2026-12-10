@@ -9,6 +9,7 @@ import Theme 1.0
 
 Rectangle {
     id: dataView
+    color: Theme.contentBackgroundColor
     property int total: 0
     property alias model: dataModel
     property color rowHighlightColor: 'purple'

@@ -1,8 +1,10 @@
 import QtQuick 2.11
 import QtQuick.Layouts 1.3
+import Theme 1.0
 
 Rectangle {
     id: layout
+    color: Theme.contentBackgroundColor
 
     property bool delayLayout: true
     onChildrenChanged: delayLayout ? scheduleLayout() : performLayout()

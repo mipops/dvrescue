@@ -41,6 +41,7 @@ QtObject {
     readonly property color textColor: dark ? "#e0e0e0" : "black"
     readonly property color linkColor: dark ? "#8ab4f8" : "blue"
     readonly property color iconColor: dark ? "#e0e0e0" : "black"
+    readonly property color contentBackgroundColor: dark ? "#252525" : "white"
     readonly property color panelColor: dark ? "#3a3a3a" : "#ffffff"
     readonly property color debugBackgroundColor: dark ? "#cc303030" : "#ccffffff"
 

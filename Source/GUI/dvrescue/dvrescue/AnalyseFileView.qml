@@ -11,6 +11,7 @@ import FileUtils 1.0
 import Theme 1.0
 
 Rectangle {
+    color: Theme.contentBackgroundColor
     property var filesModel: null
     signal fileAdded(string filePath);
 

@@ -209,10 +209,12 @@ Column {
     }
 
     Rectangle {
+        color: Theme.panelColor
         width: 640
         height: childrenRect.height
 
         Rectangle {
+            color: Theme.panelColor
             height: row.height
             anchors.verticalCenter: row.verticalCenter
             anchors.left: parent.left

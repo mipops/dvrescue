@@ -9,6 +9,7 @@ import Theme 1.0
 
 Rectangle {
     id: dataView
+    color: Theme.contentBackgroundColor
     property alias model: dataModel
     property var cppDataModel;
     property int framePos: -1
