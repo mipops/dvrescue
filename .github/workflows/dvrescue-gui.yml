@@ -64,7 +64,7 @@ jobs:
         include:
           - compiler: clang-9
             packages: llvm@15
-            env: { 'CC': 'clang-9', 'CXX': 'clang++-9', 'HOMEBREW_NO_INSTALL_CLEANUP': '1', 'HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK': '1' }
+            env: { 'CC': 'clang', 'CXX': 'clang++', 'HOMEBREW_NO_INSTALL_CLEANUP': '1', 'HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK': '1' }
           - qt_version: "6.5.*"
             qt_modules: "qtmultimedia"
 
@@ -196,7 +196,7 @@ jobs:
         include:
           - compiler: clang-9
             packages: llvm@15
-            env: { 'CC': 'clang-9', 'CXX': 'clang++-9', 'HOMEBREW_NO_INSTALL_CLEANUP': '1', 'HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK': '1' }
+            env: { 'CC': 'clang', 'CXX': 'clang++', 'HOMEBREW_NO_INSTALL_CLEANUP': '1', 'HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK': '1' }
           - qt_version: "6.5.*"
             qt_modules: "qtmultimedia"
 
@@ -539,7 +539,7 @@ jobs:
         arch: win64_mingw
         version: ${{ matrix.qt_version }}
         modules: ${{ matrix.qt_modules }}
-        tools: 'tools_mingw1120,qt.tools.win64_mingw1120'
+        tools: 'tools_mingw1310,qt.tools.win64_mingw1310'
         add-tools-to-path: true
 
     - name: Install FFmpeg
