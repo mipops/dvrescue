@@ -65,6 +65,13 @@ int main(int argc, char *argv[])
 
     Logging logging;
 
+#if defined(Q_OS_WIN) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    // Qt 5 does not follow the Windows dark mode by default: darkmode=2 makes the
+    // application palette follow it, so that the GUI theme can detect it
+    if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
+        qputenv("QT_QPA_PLATFORM", "windows:darkmode=2");
+#endif
+
     QApplication app(argc, argv);
 
 #if defined(Q_OS_WIN)
