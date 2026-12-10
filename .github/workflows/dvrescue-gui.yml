@@ -674,7 +674,7 @@ jobs:
       matrix:
         qt_version: ["5.15.*"]
 
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     steps:
     - uses: actions/checkout@v2
@@ -766,7 +766,7 @@ jobs:
           - qt_version: "6.3.*"
             qt_modules: "qtmultimedia qt5compat"
 
-    runs-on: windows-latest
+    runs-on: windows-2022
 
     steps:
     - uses: actions/checkout@v2
