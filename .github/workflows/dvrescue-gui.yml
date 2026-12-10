@@ -21,17 +21,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Install dependencies
       run: |
@@ -85,17 +75,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Install dependencies
       run: |
@@ -157,17 +137,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Install dependencies
       run: |
@@ -237,17 +207,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Install dependencies
       run: |
@@ -329,16 +289,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Install Python 3.10 version
       uses: actions/setup-python@v7
@@ -413,16 +364,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Install Python 3.10 version
       uses: actions/setup-python@v7
@@ -488,17 +430,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Build and install zlib
       shell: cmd
@@ -585,17 +517,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Build and install zlib
       shell: cmd
@@ -679,17 +601,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Init vs environment
       uses: egor-tensin/vs-shell@v2
@@ -781,17 +693,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
-        fetch: 1
-
-    - name: Checkout submodules
-      shell: bash
-      run: |
-        GIT_PATH=https://github.com/.extraheader
-        AUTH_HEADER="$(git config --local --get http.$GIT_PATH)"
-        git submodule sync --recursive
-        git -c "http.extraheader=$AUTH_HEADER" \
-            -c protocol.version=2 \
-            submodule update --init --force --recursive --depth=1
+        submodules: recursive
 
     - name: Init vs environment
       uses: egor-tensin/vs-shell@v2
