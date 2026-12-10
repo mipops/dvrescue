@@ -539,7 +539,7 @@ jobs:
         arch: win64_mingw
         version: ${{ matrix.qt_version }}
         modules: ${{ matrix.qt_modules }}
-        tools: 'tools_mingw81,qt.tools.win64_mingw810'
+        tools: 'tools_mingw1120,qt.tools.win64_mingw1120'
         add-tools-to-path: true
 
     - name: Install FFmpeg
