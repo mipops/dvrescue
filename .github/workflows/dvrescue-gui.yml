@@ -674,7 +674,7 @@ jobs:
       matrix:
         qt_version: ["5.15.*"]
 
-    runs-on: windows-2022
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v2
@@ -714,6 +714,16 @@ jobs:
       uses: jurplel/install-qt-action@v3
       with:
         version: ${{ matrix.qt_version }}
+
+    - name: Apply Qt fix for MSVC 17.8+
+      shell: pwsh
+      run: |
+        # Backport of qtbase 52b6258ec8 (QTBUG-118993): stdext was removed from the MSVC STL
+        $file = "$(qmake -query QT_INSTALL_HEADERS)\QtCore\qcompilerdetection.h"
+        (Get-Content -Raw $file) `
+          -replace 'stdext::make_checked_array_iterator\(x, size_t\(N\)\)', '(x)' `
+          -replace 'stdext::make_unchecked_array_iterator\(x\)', '(x)' |
+          Set-Content -NoNewline $file
 
     - name: Install FFmpeg
       shell: pwsh
@@ -766,7 +776,7 @@ jobs:
           - qt_version: "6.3.*"
             qt_modules: "qtmultimedia qt5compat"
 
-    runs-on: windows-2022
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v2
@@ -808,6 +818,16 @@ jobs:
         arch: win64_msvc2019_64
         version: ${{ matrix.qt_version }}
         modules: ${{ matrix.qt_modules }}
+
+    - name: Apply Qt fix for MSVC 17.8+
+      shell: pwsh
+      run: |
+        # Backport of qtbase 52b6258ec8 (QTBUG-118993): stdext was removed from the MSVC STL
+        $file = "$(qmake -query QT_INSTALL_HEADERS)\QtCore\qcompilerdetection.h"
+        (Get-Content -Raw $file) `
+          -replace 'stdext::make_checked_array_iterator\(x, size_t\(N\)\)', '(x)' `
+          -replace 'stdext::make_unchecked_array_iterator\(x\)', '(x)' |
+          Set-Content -NoNewline $file
 
     - name: Install FFmpeg
       shell: pwsh
