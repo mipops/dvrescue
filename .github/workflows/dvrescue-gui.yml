@@ -149,7 +149,7 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -231,7 +231,7 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -324,7 +324,7 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -399,7 +399,7 @@ jobs:
 
     - name: Build qwt
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         cd ../qwt
         qmake -r
         make -j4
@@ -468,7 +468,7 @@ jobs:
     - name: Download and configure qwt
       shell: bash
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         cp .github/workflows/qwtconfig.pri ../qwt
         cd ../qwt
         qmake -r
@@ -556,7 +556,7 @@ jobs:
     - name: Download and configure qwt
       shell: bash
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         cp .github/workflows/qwtconfig.pri ../qwt
         cd ../qwt
         qmake -r
@@ -650,7 +650,7 @@ jobs:
 
     - name: Download and configure qwt
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         copy .github\workflows\qwtconfig.pri ..\qwt
         cd ../qwt
         qmake -r
@@ -744,7 +744,7 @@ jobs:
 
     - name: Download and configure qwt
       run: |
-        git clone --branch qwt-6.2 --depth 1 https://git.code.sf.net/p/qwt/git ../qwt
+        git clone --branch qwt-6.2 --depth 1 https://github.com/uwerat/qwt ../qwt
         copy .github\workflows\qwtconfig.pri ..\qwt
         cd ../qwt
         qmake -r
