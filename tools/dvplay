@@ -459,6 +459,7 @@ fi
 
 # filter handling
 _get_filters(){
+FILTER=""
 MEDIAINFO_STATS="$("${MEDIAINFO_PATH}" --Inform="Video;%Format%|%Height%|%ChromaSubsampling%" "${DVFILE}")"
 CODEC_NAME="$(echo "${MEDIAINFO_STATS}" | cut -d "|" -f1)"
 HEIGHT="$(echo "${MEDIAINFO_STATS}" | cut -d "|" -f2)"
@@ -529,10 +530,10 @@ fi
 _play_dv(){
     _get_filters
     if [[ "${BITSTREAM_FILTER_METHOD}" == "ffmpeg" ]] ; then
-        "${FFMPEG_PATH}" "${INPUT_OPTS[@]}" -i "${1}" -bsf dv_error_marker -c:v copy -f rawvideo - | \
+        "${FFMPEG_PATH}" "${FFMPEG_INPUT_OPTS[@]}" -i "${1}" -bsf dv_error_marker -c:v copy -f rawvideo - | \
         "${FFPLAY_PATH}" - -vf "${FILTER}"
     else
-        "${FFMPEG_PATH}" "${INPUT_OPTS[@]}" -i "${1}" -c:v copy -f rawvideo - | \
+        "${FFMPEG_PATH}" "${FFMPEG_INPUT_OPTS[@]}" -i "${1}" -c:v copy -f rawvideo - | \
         xxd -p -c 80 | \
         perl -pe "s|${FIND}|${FILL}|g" | \
         xxd -r -p | \
