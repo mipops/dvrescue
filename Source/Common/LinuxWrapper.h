@@ -13,6 +13,7 @@
 #include <string>
 #include <thread>
 #include <mutex>
+#include <chrono>
 
 #include "Common/ProcessFileWrapper.h"
 
@@ -84,6 +85,8 @@ private:
     // avc1394
     raw1394handle_t CtlHandle = nullptr;
     std::mutex CtlHandleMutex;
+    float GetSpeed_Cached = 0.0f;
+    std::chrono::steady_clock::time_point GetSpeed_Time; // Last time the device was queried, protected by CtlHandleMutex
 
     // mi
     FileWrapper* Wrapper = nullptr;
