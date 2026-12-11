@@ -85,7 +85,7 @@ pushd "${test}" >/dev/null 2>&1
             # Merged frames are compared without their subcode, which comes from the damaged clip for some frames
             if [ "$(wc -c < ${name}.dv)" != "$(wc -c < pal.dv)" ] ; then
                 error "${test}/${name}" "merged file has $(( $(wc -c < ${name}.dv) / 144000 )) frames, expected ${frames}"
-            elif ! cmp -s <(od -An -v -tx1 -w80 pal.dv | awk '(NR - 1) % 150 > 5') <(od -An -v -tx1 -w80 ${name}.dv | awk '(NR - 1) % 150 > 5') ; then
+            elif ! cmp -s <(od -An -v -tx1 pal.dv | tr -s ' \n' '\n' | awk 'NF && int(n++ / 80) % 150 > 5') <(od -An -v -tx1 ${name}.dv | tr -s ' \n' '\n' | awk 'NF && int(n++ / 80) % 150 > 5') ; then # One byte per line, as od line widths differ
                 error "${test}/${name}" "merged file has frames out of place"
             fi
         done
