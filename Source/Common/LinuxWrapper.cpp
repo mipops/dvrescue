@@ -276,8 +276,9 @@ playback_mode LinuxWrapper::GetMode()
     CtlHandleMutex.unlock();
     if (AVC1394_MASK_OPCODE(Status) == AVC1394_VCR_RESPONSE_TRANSPORT_STATE_PLAY)
     {
-        if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_SLOWEST_FORWARD &&
-            AVC1394_MASK_OPERAND0(Status) <= AVC1394_VCR_OPERAND_PLAY_FASTEST_FORWARD)
+        if ((AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_SLOWEST_FORWARD &&
+             AVC1394_MASK_OPERAND0(Status) <= AVC1394_VCR_OPERAND_PLAY_FASTEST_FORWARD) ||
+             AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_FORWARD)
             return Playback_Mode_Playing;
     }
 
@@ -333,15 +334,12 @@ std::string LinuxWrapper::GetStatus()
 }
 
 //---------------------------------------------------------------------------
-float LinuxWrapper::GetSpeed()
+static float StatusToSpeed(quadlet_t Status, float Previous)
 {
     // Can't retrive speed from libavc1394, guessing most-plausible value
-    if (!CtlHandle || Node == (nodeid_t)-1)
-        return 0.0f;
+    if (Status == (quadlet_t)-1) // Transaction failed, keep the last known value
+        return Previous;
 
-    CtlHandleMutex.lock();
-    quadlet_t Status = avc1394_vcr_status(CtlHandle, Node);
-    CtlHandleMutex.unlock();
     if (AVC1394_MASK_OPCODE(Status) == AVC1394_VCR_RESPONSE_TRANSPORT_STATE_PLAY)
     {
         if (AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_REVERSE_PAUSE ||
@@ -350,19 +348,21 @@ float LinuxWrapper::GetSpeed()
         if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_FAST_FORWARD_1 &&
             AVC1394_MASK_OPERAND0(Status) <= AVC1394_VCR_OPERAND_PLAY_FASTEST_FORWARD)
             return 2.0f;
-        if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_NEXT_FRAME &&
-            AVC1394_MASK_OPERAND0(Status) <= AVC1394_VCR_OPERAND_PLAY_X1_FORWARD)
-             return 0.5f;
-        if (AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_FORWARD)
+        if (AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_FORWARD ||
+            AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_X1_FORWARD)
             return 1.0f;
+        if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_NEXT_FRAME &&
+            AVC1394_MASK_OPERAND0(Status) < AVC1394_VCR_OPERAND_PLAY_X1_FORWARD)
+             return 0.5f;
         if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_FAST_REVERSE_1 &&
             AVC1394_MASK_OPERAND0(Status) <= AVC1394_VCR_OPERAND_PLAY_FASTEST_REVERSE)
             return -2.0f;
-        if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_PREVIOUS_FRAME &&
-            AVC1394_MASK_OPERAND0(Status) <= AVC1394_VCR_OPERAND_PLAY_X1_REVERSE)
-            return -0.5f;
-        if (AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_REVERSE)
+        if (AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_REVERSE ||
+            AVC1394_MASK_OPERAND0(Status) == AVC1394_VCR_OPERAND_PLAY_X1_REVERSE)
             return -1.0f;
+        if (AVC1394_MASK_OPERAND0(Status) >= AVC1394_VCR_OPERAND_PLAY_PREVIOUS_FRAME &&
+            AVC1394_MASK_OPERAND0(Status) < AVC1394_VCR_OPERAND_PLAY_X1_REVERSE)
+            return -0.5f;
     }
     else if (AVC1394_MASK_OPCODE(Status) == AVC1394_VCR_RESPONSE_TRANSPORT_STATE_WIND)
     {
@@ -376,6 +376,25 @@ float LinuxWrapper::GetSpeed()
     }
 
     return 0.0f;
+}
+
+//---------------------------------------------------------------------------
+float LinuxWrapper::GetSpeed()
+{
+    if (!CtlHandle || Node == (nodeid_t)-1)
+        return 0.0f;
+
+    // GetSpeed() is called for each received frame, querying the device so often makes AV/C transactions fail ("send oops")
+    // so the device is queried at most every 200 ms
+    const lock_guard<mutex> Lock(CtlHandleMutex);
+    auto Now = chrono::steady_clock::now();
+    if (Now - GetSpeed_Time < chrono::milliseconds(200))
+        return GetSpeed_Cached;
+
+    quadlet_t Status = avc1394_vcr_status(CtlHandle, Node);
+    GetSpeed_Cached = StatusToSpeed(Status, GetSpeed_Cached);
+    GetSpeed_Time = chrono::steady_clock::now();
+    return GetSpeed_Cached;
 }
 
 //---------------------------------------------------------------------------
@@ -548,8 +567,8 @@ void LinuxWrapper::SetPlaybackMode(playback_mode Mode, float Speed)
                 Code=AVC1394_VCR_OPERAND_PLAY_FASTEST_FORWARD;
             else if (Speed > 1.0f) // 2x play
                 Code=AVC1394_VCR_OPERAND_PLAY_FAST_FORWARD_6;
-            else if (Speed == 1.0f) // normal speed
-                Code=AVC1394_VCR_OPERAND_PLAY_X1_FORWARD;
+            else if (Speed == 1.0f) // normal speed (not X1_FORWARD, which is a variable speed mode in which some devices mute the audio)
+                Code=AVC1394_VCR_OPERAND_PLAY_FORWARD;
             else if (Speed > 0.0f) // slow speed
                 Code=AVC1394_VCR_OPERAND_PLAY_SLOW_FORWARD_6;
             else if (Speed == 0.0f)
@@ -557,7 +576,7 @@ void LinuxWrapper::SetPlaybackMode(playback_mode Mode, float Speed)
             else if (Speed > -1.0f) // normal speed, reverse
                 Code=AVC1394_VCR_OPERAND_PLAY_SLOW_REVERSE_6;
             else if (Speed == -1.0f) // normal speed, reverse
-                Code=AVC1394_VCR_OPERAND_PLAY_X1_REVERSE;
+                Code=AVC1394_VCR_OPERAND_PLAY_REVERSE;
             else if (Speed > -2.0f) // 2x reverse play
                 Code=AVC1394_VCR_OPERAND_PLAY_FAST_REVERSE_6;
             else if (Speed <= -2.0f) // fastest reverse play mode
@@ -565,6 +584,7 @@ void LinuxWrapper::SetPlaybackMode(playback_mode Mode, float Speed)
 
             CtlHandleMutex.lock();
             avc1394_send_command(CtlHandle, Node, CTLVCR0 | AVC1394_VCR_COMMAND_PLAY | Code);
+            GetSpeed_Time = {}; // Invalidate the cached speed
             CtlHandleMutex.unlock();
             break;
         }
@@ -580,6 +600,7 @@ void LinuxWrapper::SetPlaybackMode(playback_mode Mode, float Speed)
 
             CtlHandleMutex.lock();
             avc1394_send_command(CtlHandle, Node, CTLVCR0 | AVC1394_VCR_COMMAND_WIND | Code);
+            GetSpeed_Time = {}; // Invalidate the cached speed
             CtlHandleMutex.unlock();
             break;
         }
