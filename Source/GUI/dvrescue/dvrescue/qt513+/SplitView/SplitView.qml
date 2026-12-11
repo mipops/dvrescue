@@ -1,5 +1,6 @@
 import QtQuick.Controls 2.13 as QQC2
 import QtQuick 2.12
+import Theme 1.0
 
 QQC2.SplitView {
     id: control
@@ -24,9 +25,9 @@ QQC2.SplitView {
             anchors.leftMargin: control.orientation == Qt.Horizontal ? 1 : 0
             anchors.rightMargin: control.orientation == Qt.Horizontal ? 1 : 0
             anchors.fill: parent
-            color: 'lightgray'
+            color: Theme.splitHandleInnerColor
         }
 
-        color: "white"
+        color: Theme.splitHandleColor
     }
 }

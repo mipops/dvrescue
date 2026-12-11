@@ -5,9 +5,11 @@ import QtAVPlayerUtils 1.0
 import QtAVMediaPlayer 1.0
 import Multimedia 1.0
 import FileUtils 1.0
+import Theme 1.0
 
 Rectangle {
     id: root
+    color: Theme.contentBackgroundColor
     property alias player: player
     property real fps: 0
     property alias ranges: player.ranges

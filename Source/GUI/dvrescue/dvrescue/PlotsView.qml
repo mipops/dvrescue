@@ -3,6 +3,7 @@ import QtQuick.Controls 2.12
 import QtQuick.Layouts 1.12
 import QwtQuick2 1.0
 import SplitView 1.0
+import Theme 1.0
 
 Rectangle {
     id: root
@@ -144,7 +145,7 @@ Rectangle {
                     xBottomAxisEnabled: false
                     yLeftAxisTitle: "video error concealment (%)"
                     yLeftAxisColor: "darkgray"
-                    backgroundColor: "Cornsilk"
+                    backgroundColor: Theme.plotBackgroundColor
 
                     Component.onCompleted: {
                         yLeftAxisFont.bold = false
@@ -276,7 +277,7 @@ Rectangle {
                 xBottomAxisColor: "darkgray"
                 yLeftAxisTitle: "audio error (%)"
                 yLeftAxisColor: "darkgray"
-                backgroundColor: "Cornsilk"
+                backgroundColor: Theme.plotBackgroundColor
 
                 Component.onCompleted: {
                     yLeftAxisFont.bold = false

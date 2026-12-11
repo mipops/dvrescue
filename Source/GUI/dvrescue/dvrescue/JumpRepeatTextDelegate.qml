@@ -1,12 +1,13 @@
 import QtQuick 2.0
 import QtQuick.Controls 2.12
 import QtQuick 2.12
+import Theme 1.0
 
 Rectangle {
     id: textDelegate
     implicitWidth: 100
     implicitHeight: 20
-    color: (row % 2) == 0 ? 'gray' : 'lightgray'
+    color: (row % 2) == 0 ? Theme.delegateEvenColor : Theme.delegateOddColor
     property real overlayColorOpacity: 0.5
     property alias overlayColor: overlay.color
     property alias overlayVisible: overlay.visible
@@ -17,6 +18,7 @@ Rectangle {
 
     TextInput {
         id: textLabel
+        color: Theme.textColor
         text: display
         readOnly: true
         anchors.centerIn: parent
