@@ -17,9 +17,11 @@
 #define VCR_CMD_PLAY                 0xC3
 #define VCR_CMD_WIND                 0xC4
 
-#define VCR_OPE_PLAY_FORWARD         0x38
+#define VCR_OPE_PLAY_X1_FORWARD      0x38 // shuttle mode, base for slow/fast forward speeds
+#define VCR_OPE_PLAY_FORWARD         0x75 // normal play
 #define VCR_OPE_PLAY_FORWARD_PAUSE   0x7D
-#define VCR_OPE_PLAY_REVERSE         0x48
+#define VCR_OPE_PLAY_X1_REVERSE      0x48 // shuttle mode, base for slow/fast reverse speeds
+#define VCR_OPE_PLAY_REVERSE         0x65 // normal play, reverse
 #define VCR_OPE_PLAY_REVERSE_PAUSE   0x6D
 
 #define VCR_OPE_WIND_STOP            0x60
@@ -444,23 +446,23 @@
             case AVCaptureDeviceTransportControlsPlayingMode:
                 command[2] = VCR_CMD_PLAY;
                 if (theSpeed >= 2.0f)
-                    command[3] = VCR_OPE_PLAY_FORWARD + VCR_SPD_X7;
+                    command[3] = VCR_OPE_PLAY_X1_FORWARD + VCR_SPD_X7;
                 else if (theSpeed > 1.0f)
-                    command[3] = VCR_OPE_PLAY_FORWARD + VCR_SPD_X6;
+                    command[3] = VCR_OPE_PLAY_X1_FORWARD + VCR_SPD_X6;
                 else if (theSpeed == 1.0f)
                     command[3] = VCR_OPE_PLAY_FORWARD;
                 else if (theSpeed > 0.0f)
-                    command[3] = VCR_OPE_PLAY_FORWARD - VCR_SPD_X6;
+                    command[3] = VCR_OPE_PLAY_X1_FORWARD - VCR_SPD_X6;
                 else if (theSpeed == 0.0f)
                     command[3] = VCR_OPE_PLAY_FORWARD_PAUSE;
                 else if (theSpeed > -1.0f)
-                    command[3] = VCR_OPE_PLAY_REVERSE + VCR_SPD_X6;
+                    command[3] = VCR_OPE_PLAY_X1_REVERSE - VCR_SPD_X6;
                 else if (theSpeed == -1.0f)
                     command[3] = VCR_OPE_PLAY_REVERSE;
                 else if (theSpeed > -2.0f)
-                    command[3] = VCR_OPE_PLAY_REVERSE - VCR_SPD_X6;
+                    command[3] = VCR_OPE_PLAY_X1_REVERSE + VCR_SPD_X6;
                 else if (theSpeed <= -2.0f)
-                    command[3] = VCR_OPE_PLAY_REVERSE - VCR_SPD_X7;
+                    command[3] = VCR_OPE_PLAY_X1_REVERSE + VCR_SPD_X7;
                 break;
             case AVCaptureDeviceTransportControlsNotPlayingMode:
                 command[2] = VCR_CMD_WIND;
