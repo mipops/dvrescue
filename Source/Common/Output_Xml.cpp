@@ -52,6 +52,26 @@ static string to_hexstring(uint16_t value)
     return ToReturn;
 }
 
+//---------------------------------------------------------------------------
+static string to_xml_attribute(const string& value)
+{
+    string ToReturn;
+    ToReturn.reserve(value.size());
+    for (auto c : value)
+    {
+        switch (c)
+        {
+            case '&': ToReturn += "&amp;"; break;
+            case '<': ToReturn += "&lt;"; break;
+            case '>': ToReturn += "&gt;"; break;
+            case '"': ToReturn += "&quot;"; break;
+            case '\'': ToReturn += "&apos;"; break;
+            default: ToReturn += c;
+        }
+    }
+    return ToReturn;
+}
+
 //***************************************************************************
 // Helpers
 //***************************************************************************
@@ -242,13 +262,13 @@ return_value Output_Xml(ostream& Out, std::vector<file*>& PerFile, bitset<Option
         if (!FileName.empty())
         {
             Text += " ref=\"";
-            Text += Ztring(FileName).To_UTF8();
+            Text += to_xml_attribute(Ztring(FileName).To_UTF8());
             Text += '\"';
         }
         if (!Merge_OutputFileNames.empty() && Merge_InputFileNames.size() == 1)
         {
             Text += " fromCapture=\"";
-            Text += Merge_InputFileNames[0];
+            Text += to_xml_attribute(Merge_InputFileNames[0]);
             Text += '\"';
         }
         auto Format_G = File->MI.Get(Stream_General, 0, __T("Format"));
