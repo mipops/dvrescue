@@ -5,7 +5,7 @@
 # norootforbuild
 
 %global dvrescue_version		24.07
-%global libmediainfo_version	24.06
+%global libmediainfo_version	24.11
 %global libzen_version			0.4.41
 
 Name:			dvrescue
