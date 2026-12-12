@@ -2,6 +2,15 @@
 
 # dependencies: dvrescue, ffmpeg, mediainfo, xmlstarlet
 
+# Use a dot as decimal separator regardless of the user's locale, as values
+# computed with awk/bc/printf are passed to ffmpeg (see issue #1007).
+# LC_ALL would take precedence over LC_NUMERIC, so move it to LANG first.
+if [[ -n "${LC_ALL}" ]] ; then
+    export LANG="${LC_ALL}"
+    unset LC_ALL
+fi
+export LC_NUMERIC=C
+
 _usage(){
     cat <<EOF
 dvpackager
