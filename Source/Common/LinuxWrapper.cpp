@@ -81,14 +81,18 @@ void LinuxWrapper::Init()
              continue;
 
          int Nodes = raw1394_get_nodecount(Handle);
-         for (int Node = 0; Node < Nodes - 1 /* last node is the control node */; Node++)
+         int LocalNode = raw1394_get_local_id(Handle) & 0x3f; // The local controller is not always the last node
+         for (int Node = 0; Node < Nodes; Node++)
          {
+             if (Node == LocalNode)
+                 continue;
+
              rom1394_directory Directory;
-             if (rom1394_get_directory(Handle, Node, &Directory) >= 0 &&
-                 rom1394_get_node_type(&Directory) == ROM1394_NODE_TYPE_AVC &&
+             if (rom1394_get_directory(Handle, Node, &Directory) < 0)
+                 continue;
+             if (rom1394_get_node_type(&Directory) == ROM1394_NODE_TYPE_AVC &&
                  avc1394_check_subunit_type(Handle, Node, AVC1394_SUBUNIT_TYPE_VCR))
              {
-                 rom1394_get_directory(Handle, Node, &Directory);
                  //TODO: it is mapping standard?
                  string Vendor = Directory.nr_textual_leafs > 0 ? Directory.textual_leafs[0] : "Unknown vendor";
                  string Model = Directory.nr_textual_leafs > 1 ? Directory.textual_leafs[1] : "Unknown model";
