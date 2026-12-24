@@ -112,6 +112,7 @@ namespace
         uint8_t*            BlockStatus = nullptr;
         buffer              Buffer;
         size_t              BlockStatus_Count = 0;
+        uint64_t            File_Pos = (uint64_t)-1; // Position of the frame in the input file, if known
         uint8_t             RepeatCount = 0;
         int                 Speed = INT_MIN;
         int                 FullConcealed = false;
@@ -128,6 +129,69 @@ namespace
     {
         vector<per_frame>   Frames;
     };
+
+    // Time code of a frame, counted at its own rate; no value if missing or out of range (damaged subcode)
+    TimeCode Frame_TimeCode(const MediaInfo_Event_DvDif_Analysis_Frame_1* FrameData)
+    {
+        timecode TC_Temp(FrameData);
+        auto FramesPerSecond = timecode_fps(FrameData);
+        if (!TC_Temp.HasValue() || TC_Temp.Frames() >= FramesPerSecond || TC_Temp.TimeInSeconds() >= 24 * 60 * 60)
+            return TimeCode();
+        return TimeCode(TC_Temp.TimeInSeconds() / 3600, (TC_Temp.TimeInSeconds() / 60) % 60, TC_Temp.TimeInSeconds() % 60, TC_Temp.Frames(), FramesPerSecond, TC_Temp.DropFrame());
+    }
+
+    // Last frames of a segment are "T-2, missing T-1, T" then maybe frames without readable time code (given T+1, T+2...):
+    // the frame read as T may be T-1 with only the next frame's time code readable, which can be known only with a next frame read as the last one.
+    // Returns the position of the frame read as T, or 0 if there is no such pattern
+    const size_t EarlyTimeCode_MaxFramesAfter = 30; // Frames without readable time code after the frame read as T which are waited for
+    size_t Frames_EarlyTimeCodeCandidate(const vector<per_frame>& Frames)
+    {
+        auto Pos = Frames.size();
+        while (Pos && Frames.size() - Pos <= EarlyTimeCode_MaxFramesAfter && !Frames[Pos - 1].Status[Status_FrameMissing] && Frames[Pos - 1].Status[Status_TimeCodeIssue])
+            Pos--; // Frames without readable time code
+        if (Pos < 3 || Frames.size() - Pos > EarlyTimeCode_MaxFramesAfter)
+            return 0;
+        const auto& Early = Frames[Pos - 1];
+        const auto& Gap = Frames[Pos - 2];
+        const auto& Before = Frames[Pos - 3];
+        if (Early.Status[Status_FrameMissing] || Early.Status[Status_TimeCodeIssue] || !Early.TC.HasValue())
+            return 0;
+        if (Gap.Status.to_ulong() != (1UL << Status_FrameMissing) || !Gap.TC.HasValue() || Gap.TC.ToFrames() + 1 != Early.TC.ToFrames())
+            return 0;
+        if (Before.Status[Status_FrameMissing] || !Before.TC.HasValue() || Before.TC.ToFrames() + 2 != Early.TC.ToFrames())
+            return 0;
+        return Pos - 1;
+    }
+
+    // Read some bytes at a position of a file, keeping the current position
+    bool File_ReadAt(FILE* F, uint64_t Pos, uint8_t* Buffer, size_t Size)
+    {
+#ifdef _WIN32
+        auto Pos_Sav = _ftelli64(F);
+        auto IsOK = !_fseeki64(F, (int64_t)Pos, SEEK_SET) && fread(Buffer, 1, Size, F) == Size;
+        _fseeki64(F, Pos_Sav, SEEK_SET);
+#else
+        auto Pos_Sav = ftello(F);
+        auto IsOK = !fseeko(F, (off_t)Pos, SEEK_SET) && fread(Buffer, 1, Size, F) == Size;
+        fseeko(F, Pos_Sav, SEEK_SET);
+#endif
+        return IsOK;
+    }
+
+    // Two frames of a file have the same audio and video (DIF blocks after the header, subcode and VAUX ones of each DIF sequence), so one is the repetition of the other
+    bool File_FramesHaveSameContent(FILE* F, uint64_t Pos1, uint64_t Pos2, size_t BlockStatus_Count)
+    {
+        if (!F || Pos1 == (uint64_t)-1 || Pos2 == (uint64_t)-1 || !BlockStatus_Count)
+            return false;
+        auto Size = BlockStatus_Count * 80;
+        vector<uint8_t> Buffer1(Size), Buffer2(Size);
+        if (!File_ReadAt(F, Pos1, Buffer1.data(), Size) || !File_ReadAt(F, Pos2, Buffer2.data(), Size))
+            return false;
+        for (size_t b = 0; b < BlockStatus_Count; b++)
+            if (b % 150 >= 6 && memcmp(Buffer1.data() + b * 80, Buffer2.data() + b * 80, 80))
+                return false;
+        return true;
+    }
 
     struct dv_data
     {
@@ -185,6 +249,8 @@ namespace
         FILE*               F_Takes = nullptr;
         size_t              F_Takes_Start = -1;
         uint64_t            F_Pos = 0;
+        uint64_t            Analysis_Pos = 0; // Position in the input file of the next analyzed frame
+        uint64_t            Current_File_Pos = (uint64_t)-1; // Position in the input file of the frame being analyzed
         uint8_t             OutputBuffer[144000 * 4];
         size_t              Count_Blocks[BlockStatus_Max] = {};
         size_t              Count_Blocks_NOK_Frames_NOK = 0;
@@ -293,6 +359,7 @@ namespace
         size_t Count_Last_Missing_Frames = 0;
         size_t Count_Last_OK_Frames = 0;
         bool FirstTimeCodeFound = false;
+        bool Finishing = false;
         stringstream CurrentLine; // If Verbosity < 9, cache current line data so status line is displayed without conflict
 
         // Stats
@@ -451,30 +518,55 @@ bool dv_merge_private::ManageRepeatedFrame(size_t InputPos, const MediaInfo_Even
         return false; // No discard of repeated frames in case of capture
 
     auto& Input = Inputs[InputPos];
-    auto& Frames = Input->Segments[Segment_Pos].Frames;
+    if (Input->DoNotUseFile)
+        return true;
+    auto& Frames = Input->Segments.back().Frames; // The segment the previous frame of this input was appended to, which may be after the one being processed
+    auto IsLastSegmentInProcess = Input->Segments.size() == Segment_Pos + 1;
+
+    // "T-2, missing T-1, T" (then frames without readable time code) then the time code of the last frame:
+    // the frame read as T was T-1 with only the next frame's time code readable, so the missing frame is not missing and the current frame is not a repetition
+    if (auto Early_Pos = Frames_EarlyTimeCodeCandidate(Frames))
+    {
+        auto Gap_Pos = Early_Pos - 1;
+        auto& Last = Frames.back();
+        auto TC = Frame_TimeCode(FrameData);
+        abst_bf AbstBf_Temp(FrameData->AbstBf);
+        auto IsSameAbst = AbstBf_Temp.HasAbsoluteTrackNumberValue() && Last.Abst == AbstBf_Temp.AbsoluteTrackNumber(); // Same track, so a real repetition
+        if ((!IsLastSegmentInProcess || Frame_Pos <= Gap_Pos) // Not yet processed
+         && TC.HasValue() && TC.FramesPerSecond == Last.TC.FramesPerSecond && TC.ToFrames() == Last.TC.ToFrames() && !IsSameAbst
+         && Last.BlockStatus_Count == FrameData->BlockStatus_Count
+         && Input->F && !File_FramesHaveSameContent(Input->F, Last.File_Pos, Input->Current_File_Pos, Last.BlockStatus_Count)) // Same content, so a real repetition
+        {
+            auto& Gap = Frames[Gap_Pos];
+            Input->Count_Blocks_Missing -= Gap.BlockStatus_Count;
+            Input->Count_Frames_Missing--;
+            Frames[Early_Pos].Status.set(Status_TimeCodeIssue);
+            for (auto i = Frames.size() - 1; i >= Early_Pos; i--)
+                Frames[i].TC = Frames[i - 1].TC; // One frame earlier
+            Frames.erase(Frames.begin() + Gap_Pos);
+            return false;
+        }
+    }
 
     // Ignore if frame repetition was found
-    if (Input->DoNotUseFile || (timecode(FrameData).Repeat() && !Frames.empty()))
+    if (timecode(FrameData).Repeat() && !Frames.empty())
     {
-        if (!Input->DoNotUseFile && !Frames.empty())
+        if (Frames.back().RepeatCount == 0xFF) // Check if there are too many repetition
+            Input->DoNotUseFile = true;
+        else
         {
-            if (Frames.back().RepeatCount == 0xFF) // Check if there are too many repetition
-                Input->DoNotUseFile = true;
-            else
+            Frames.back().RepeatCount++;
+            Input->Count_Frames_Repeated++;
+            if (IsLastSegmentInProcess && Frame_Pos >= Frames.size()) // Frame already parsed
             {
-                Frames.back().RepeatCount++;
-                Input->Count_Frames_Repeated++;
-                if (Frame_Pos >= Frames.size()) // Frame already parsed
+                if (Input->F)
                 {
-                    if (Input->F)
-                    {
-                        if (fseek(Input->F, (long)(Input->Segments[Segment_Pos].Frames.back().BlockStatus_Count * 80), SEEK_CUR))
-                            *Log << "File seek issue." << endl;
-                    }
-                    else if (Input->DV_Data && !Input->DV_Data->empty())
-                    {
-                        Input->DV_Data->pop_front();
-                    }
+                    if (fseek(Input->F, (long)(Frames.back().BlockStatus_Count * 80), SEEK_CUR))
+                        *Log << "File seek issue." << endl;
+                }
+                else if (Input->DV_Data && !Input->DV_Data->empty())
+                {
+                    Input->DV_Data->pop_front();
                 }
             }
         }
@@ -506,12 +598,10 @@ bool dv_merge_private::AppendFrameToList(size_t InputPos, const MediaInfo_Event_
     CurrentFrame.Speed = GetDvSpeed(*FrameData);
     CurrentFrame.FullConcealed = coherency_flags(FrameData).full_conceal();
     CurrentFrame.NoData = coherency_flags(FrameData).no_data();
+    CurrentFrame.File_Pos = Input->Current_File_Pos;
 
     // Time code jumps - after first frame
-    timecode TC_Temp(FrameData);
-    auto FramesPerSecond = timecode_fps(FrameData);
-    if (TC_Temp.HasValue() && TC_Temp.Frames() < FramesPerSecond && TC_Temp.TimeInSeconds() < 24 * 60 * 60) // Else out of range (damaged subcode), so handled as missing
-        CurrentFrame.TC = TimeCode(TC_Temp.TimeInSeconds() / 3600, (TC_Temp.TimeInSeconds() / 60) % 60, TC_Temp.TimeInSeconds() % 60, TC_Temp.Frames(), FramesPerSecond, TC_Temp.DropFrame());
+    CurrentFrame.TC = Frame_TimeCode(FrameData); // No value if out of range (damaged subcode), so handled as missing
     if (!Frames.empty() && Frames.back().TC.HasValue())
     {
         TimeCode TC_Previous(Frames.back().TC);
@@ -721,8 +811,14 @@ bool dv_merge_private::Process(float Speed)
             if (Input->DoNotUseFile)
                 continue;
             auto& Frames = Input->Segments[Segment_Pos].Frames;
-            if (Frames_Status_Max > Frames.size())
-                Frames_Status_Max = Frames.size();
+            auto Frames_Size = Frames.size();
+            if (!Finishing && Segment_Pos + 1 == Input->Segments.size() && Merge_InputFileNames.front().rfind("device://", 0))
+            {
+                if (auto Early_Pos = Frames_EarlyTimeCodeCandidate(Frames))
+                    Frames_Size = Early_Pos - 1; // Wait for a next frame of this input, which tells if the frame read as T is the missing one
+            }
+            if (Frames_Status_Max > Frames_Size)
+                Frames_Status_Max = Frames_Size;
         }
         if (Frame_Pos < Frames_Status_Max)
             break;
@@ -1604,6 +1700,14 @@ void dv_merge_private::AddFrameAnalysis(size_t InputPos, const MediaInfo_Event_D
     // Pre-processing
     if (Init())
         return;
+    {
+        auto& Input = Inputs[InputPos];
+        if (Input->F && !Input->DoNotUseFile)
+        {
+            Input->Current_File_Pos = Input->Analysis_Pos;
+            Input->Analysis_Pos += FrameData->BlockStatus_Count * 80;
+        }
+    }
     if (ManageRepeatedFrame(InputPos, FrameData))
         return;
     if (AppendFrameToList(InputPos, FrameData))
@@ -1660,6 +1764,7 @@ void dv_merge_private::Finish()
         UpdateDynamicDisplay();
 
     // Pre-processing
+    Finishing = true;
     if (SyncEnd(true))
         return;
 
