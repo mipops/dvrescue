@@ -5,6 +5,7 @@ on: [push, pull_request]
 jobs:
 
   build-macos-brew:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
 
     strategy:
       matrix:
@@ -57,6 +58,7 @@ jobs:
         open ./dvrescue/dvrescue.app
 
   build-macos-brew-Qt6:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
 
     strategy:
       matrix:
@@ -121,6 +123,7 @@ jobs:
         open ./dvrescue/dvrescue.app
 
   build-macos-no-brew:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
 
     strategy:
       matrix:
@@ -189,6 +192,7 @@ jobs:
         open ./dvrescue/dvrescue.app
 
   build-macos-no-brew-Qt6:
+    if: false # macOS job disabled: not enough macOS runners at GitHub (remove this line for enabling it again)
 
     strategy:
       matrix:
