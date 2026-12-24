@@ -549,7 +549,7 @@ void LinuxWrapper::SetPlaybackMode(playback_mode Mode, float Speed)
             else if (Speed > 1.0f) // 2x play
                 Code=AVC1394_VCR_OPERAND_PLAY_FAST_FORWARD_6;
             else if (Speed == 1.0f) // normal speed
-                Code=AVC1394_VCR_OPERAND_PLAY_X1_FORWARD;
+                Code=AVC1394_VCR_OPERAND_PLAY_FORWARD;
             else if (Speed > 0.0f) // slow speed
                 Code=AVC1394_VCR_OPERAND_PLAY_SLOW_FORWARD_6;
             else if (Speed == 0.0f)
@@ -557,7 +557,7 @@ void LinuxWrapper::SetPlaybackMode(playback_mode Mode, float Speed)
             else if (Speed > -1.0f) // normal speed, reverse
                 Code=AVC1394_VCR_OPERAND_PLAY_SLOW_REVERSE_6;
             else if (Speed == -1.0f) // normal speed, reverse
-                Code=AVC1394_VCR_OPERAND_PLAY_X1_REVERSE;
+                Code=AVC1394_VCR_OPERAND_PLAY_REVERSE;
             else if (Speed > -2.0f) // 2x reverse play
                 Code=AVC1394_VCR_OPERAND_PLAY_FAST_REVERSE_6;
             else if (Speed <= -2.0f) // fastest reverse play mode
