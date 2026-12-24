@@ -8,12 +8,13 @@ import QtQml 2.12
 import Qt.labs.qmlmodels 1.0
 import MediaInfo 1.0
 import FileUtils 1.0
+import Theme 1.0
 
 Rectangle {
     id: statusDelegate
     implicitWidth: 100
     implicitHeight: 20
-    color: (row % 2) == 0 ? 'gray' : 'lightgray'
+    color: (row % 2) == 0 ? Theme.delegateEvenColor : Theme.delegateOddColor
     property real overlayColorOpacity: 0.5
     property alias overlayColor: overlay.color
     property alias overlayVisible: overlay.visible

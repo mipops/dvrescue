@@ -8,6 +8,7 @@ import QtQml 2.12
 import Qt.labs.qmlmodels 1.0
 import MediaInfo 1.0
 import FileUtils 1.0
+import Theme 1.0
 
 Rectangle {
     id: root
@@ -144,8 +145,8 @@ Rectangle {
                     HyperlinkDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: '<a href="#">' + display + '</a>'
@@ -165,8 +166,8 @@ Rectangle {
                     StatusDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         overlayVisible: true
                         overlayColor: foreground < colors.length ? colors[foreground] : 'transparent'
 
@@ -202,8 +203,8 @@ Rectangle {
                     TextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
@@ -220,8 +221,8 @@ Rectangle {
                     OddEvenTextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
@@ -241,8 +242,8 @@ Rectangle {
                     TextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display

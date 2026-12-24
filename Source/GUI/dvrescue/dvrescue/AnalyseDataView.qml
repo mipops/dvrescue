@@ -5,9 +5,11 @@ import TableModelColumn 1.0
 import SortFilterTableModel 1.0
 import QtQuick.Controls 2.12
 import Qt.labs.qmlmodels 1.0
+import Theme 1.0
 
 Rectangle {
     id: dataView
+    color: Theme.contentBackgroundColor
     property alias model: dataModel
     property var cppDataModel;
     property int framePos: -1
@@ -100,8 +102,8 @@ Rectangle {
                 HyperlinkDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: '<a href="#">' + display + '</a>'
                     onLinkActivated: {
@@ -145,8 +147,8 @@ Rectangle {
                 JumpRepeatTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: display
                     jumpValue: decoration.x
@@ -191,8 +193,8 @@ Rectangle {
                 JumpRepeatTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: display
                     jumpValue: decoration.x
@@ -262,8 +264,8 @@ Rectangle {
                 JumpRepeatTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: display
                     jumpValue: decoration.x
@@ -308,8 +310,8 @@ Rectangle {
                 SubstantialTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: display
 
@@ -363,8 +365,8 @@ Rectangle {
                 OddEvenTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: edit ? "100%" : display
 
@@ -412,8 +414,8 @@ Rectangle {
                 OddEvenTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: edit ? "100%" : display
 
@@ -461,8 +463,8 @@ Rectangle {
                 IconDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
 
                     property string imageUrl: {
                         if(display === '┬') {
@@ -520,8 +522,8 @@ Rectangle {
                 JumpRepeatTextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: display
                     jumpValue: decoration.x
@@ -564,8 +566,8 @@ Rectangle {
                 TextDelegate {
                     height: tableView.delegateHeight
                     implicitHeight: tableView.delegateHeight
-                    property color evenColor: '#e3e3e3'
-                    property color oddColor: '#f3f3f3'
+                    property color evenColor: Theme.rowEvenColor
+                    property color oddColor: Theme.rowOddColor
                     textFont.pixelSize: 13
                     text: display
 

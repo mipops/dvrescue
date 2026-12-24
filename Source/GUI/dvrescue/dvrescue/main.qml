@@ -1,6 +1,7 @@
 import QtQuick 2.12
 import QtQuick.Window 2.12
 import QtQuick.Controls 2.12
+import QtQuick.Controls.Material 2.12
 import QtQuick.Layouts 1.12
 import Qt.labs.settings 1.0
 import Launcher 0.1
@@ -8,13 +9,15 @@ import FileUtils 1.0
 import SettingsUtils 1.0
 import QwtQuick2 1.0
 import Qt.labs.platform 1.1 as Platform
+import Theme 1.0
 
 ApplicationWindow {
     id: root
     width: 1600
     height: 1280
     title: qsTr("DVRescue")
-    color: "#2e3436"
+    color: Theme.windowColor
+    Material.theme: Theme.dark ? Material.Dark : Material.Light
 
     Platform.MenuBar {
         Platform.Menu {
@@ -389,6 +392,8 @@ ApplicationWindow {
                                                     c.selected = true;
                                                   })
                 selectedFrameTableColumns = JSON.parse(JSON.stringify(selectedFrameTableColumns))
+            } else if(currentIndex === 3) {
+                themeSystem = true
             } else {
                 dvrescueCmd = pathResolver.resolve("dvrescue")
                 ffmpegCmd = pathResolver.resolve("ffmpeg")
@@ -431,6 +436,8 @@ ApplicationWindow {
             settings.xmlStarletCmd = xmlStarletCmd
             settings.debugVisible = enableDebugView
 
+            Theme.mode = themeDark ? Theme.modeDark : (themeLight ? Theme.modeLight : Theme.modeSystem)
+
             var keys = SettingsUtils.keys();
             for(var i = 0; i < keys.length; ++i) {
                 var key = keys[i]
@@ -464,6 +471,13 @@ ApplicationWindow {
             mediaInfoCmd = settings.mediaInfoCmd
             ffmpegCmd = settings.ffmpegCmd
             enableDebugView = settings.debugVisible
+
+            if(Theme.mode === Theme.modeDark)
+                themeDark = true
+            else if(Theme.mode === Theme.modeLight)
+                themeLight = true
+            else
+                themeSystem = true
 
             if(settings.advancedFrameTable) {
                 advancedFrameTable = true
@@ -514,6 +528,7 @@ ApplicationWindow {
         id: debugView
         width: root.width / 2
         height: root.height
+        Material.theme: root.Material.theme
 
         function logCommand(launcher) {
             commandsLogs.logCommand(launcher)
@@ -530,7 +545,7 @@ ApplicationWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: "#ccffffff"
+            color: Theme.debugBackgroundColor
 
             TabBar {
                 id: tabBar

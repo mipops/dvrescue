@@ -7,6 +7,7 @@ import Launcher 0.1
 import FileUtils 1.0
 import SettingsUtils 1.0
 import QwtQuick2 1.0
+import Theme 1.0
 
 Dialog {
     id: toolsDialog
@@ -31,6 +32,9 @@ Dialog {
     property alias retryToReadFramesWithErrorsUpTo: retryToReadFramesWithErrorsUpToTextField.text
 
     property alias simpleFrameTable: simpleFrameTable.checked
+    property alias themeSystem: themeSystemRadioButton.checked
+    property alias themeLight: themeLightRadioButton.checked
+    property alias themeDark: themeDarkRadioButton.checked
     property alias advancedFrameTable: advancedFrameTable.checked
 
     property var simpleFrameTableColumns: []
@@ -79,6 +83,9 @@ Dialog {
         TabButton {
             text: "Advanced"
         }
+        TabButton {
+            text: "Appearance"
+        }
     }
 
     StackLayout {
@@ -102,12 +109,14 @@ Dialog {
                     spacing: 0
 
                     Text {
+                        color: Theme.textColor
                         text: "Frame Filtering"
                         font.bold: true
                     }
 
                     RowLayout {
                         Text {
+                            color: Theme.textColor
                             text: "Frames at non-standard playback speed:"
                         }
 
@@ -123,6 +132,7 @@ Dialog {
                     }
                     RowLayout {
                         Text {
+                            color: Theme.textColor
                             text: "Frames that all fully concealed:"
                         }
 
@@ -140,12 +150,14 @@ Dialog {
 
                 ColumnLayout {
                     Text {
+                        color: Theme.textColor
                         text: "Timeout"
                         font.bold: true
                     }
 
                     RowLayout {
                         Text {
+                            color: Theme.textColor
                             text: "End the capture if the tape contains no data for "
                         }
 
@@ -159,6 +171,7 @@ Dialog {
                         }
 
                         Text {
+                            color: Theme.textColor
                             text: " seconds"
                         }
                     }
@@ -166,12 +179,14 @@ Dialog {
 
                 ColumnLayout {
                     Text {
+                        color: Theme.textColor
                         text: "Retakes"
                         font.bold: true
                     }
 
                     RowLayout {
                         Text {
+                            color: Theme.textColor
                             text: "During capture, retry to read frames with errors up to "
                         }
 
@@ -185,6 +200,7 @@ Dialog {
                         }
 
                         Text {
+                            color: Theme.textColor
                             text: " times (experimental)"
                         }
                     }
@@ -203,6 +219,7 @@ Dialog {
 
                 ColumnLayout {
                     Text {
+                        color: Theme.textColor
                         text: "Frame Table display"
                         font.bold: true
                     }
@@ -259,6 +276,7 @@ Dialog {
 
             Text {
                 id: label
+                color: Theme.textColor
                 text: "Please specify tool locations."
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
@@ -311,6 +329,44 @@ Dialog {
                 CheckBox {
                     text: "Enable Debug View"
                     id: enableDebugViewCheckBox
+                }
+            }
+        }
+
+        Item {
+            id: appearancePage
+
+            ColumnLayout {
+                width: parent.width
+                anchors.top: parent.top
+                anchors.topMargin: 20
+                spacing: 0
+
+                Text {
+                    color: Theme.textColor
+                    text: "Theme"
+                    font.bold: true
+                }
+
+                ButtonGroup {
+                    id: themeButtonGroup
+                }
+
+                RadioButton {
+                    id: themeSystemRadioButton
+                    text: "Follow system setting"
+                    ButtonGroup.group: themeButtonGroup
+                    checked: true
+                }
+                RadioButton {
+                    id: themeLightRadioButton
+                    text: "Light"
+                    ButtonGroup.group: themeButtonGroup
+                }
+                RadioButton {
+                    id: themeDarkRadioButton
+                    text: "Dark"
+                    ButtonGroup.group: themeButtonGroup
                 }
             }
         }

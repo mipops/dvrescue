@@ -8,6 +8,7 @@ import QtQml 2.12
 import Qt.labs.qmlmodels 1.0
 import MediaInfo 1.0
 import FileUtils 1.0
+import Theme 1.0
 
 Rectangle {
     color: 'transparent'
@@ -223,14 +224,14 @@ Rectangle {
                     ProgressTextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
                         leftOffset: deleteButton.width + 4
                         busy: decoration < 0
-                        overlayColor: row == tableView.currentIndex ? 'green' : 'lightgray'
+                        overlayColor: row == tableView.currentIndex ? 'green' : Theme.busyOverlayColor
                         overlayVisible: decoration !== 1 || row == tableView.currentIndex
                         progress.visible: decoration >= 0 && decoration !== 1
                         progress.value: decoration
@@ -264,7 +265,7 @@ Rectangle {
                             anchors.left: parent.left
                             anchors.leftMargin: 2
 
-                            icon.color: "black"
+                            icon.color: Theme.iconColor
                             icon.source: "/icons/exit.svg"
                             implicitHeight: parent.height
                             implicitWidth: implicitHeight
@@ -283,13 +284,13 @@ Rectangle {
                     TextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
 
-                        overlayColor: row == tableView.currentIndex ? 'green' : 'lightgray'
+                        overlayColor: row == tableView.currentIndex ? 'green' : Theme.busyOverlayColor
                         overlayVisible: decoration !== 1 || row == tableView.currentIndex
                         color: (row % 2) == 0 ? evenColor : oddColor
 
@@ -315,13 +316,13 @@ Rectangle {
                     TextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
 
-                        overlayColor: row == tableView.currentIndex ? 'green' : 'lightgray'
+                        overlayColor: row == tableView.currentIndex ? 'green' : Theme.busyOverlayColor
                         overlayVisible: decoration !== 1 || row == tableView.currentIndex
                         color: (row % 2) == 0 ? evenColor : oddColor
                         MouseArea {
@@ -354,8 +355,8 @@ Rectangle {
                     OddEvenTextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
@@ -365,7 +366,7 @@ Rectangle {
                         evenProgress.value: edit.x
                         oddProgress.value: edit.y
 
-                        overlayColor: row == tableView.currentIndex ? 'green' : 'lightgray'
+                        overlayColor: row == tableView.currentIndex ? 'green' : Theme.busyOverlayColor
                         overlayVisible: decoration !== 1 || row == tableView.currentIndex
                         color: (row % 2) == 0 ? evenColor : oddColor
                         MouseArea {
@@ -398,8 +399,8 @@ Rectangle {
                     OddEvenTextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
@@ -409,7 +410,7 @@ Rectangle {
                         evenProgress.value: edit.x
                         oddProgress.value: edit.y
 
-                        overlayColor: row == tableView.currentIndex ? 'green' : 'lightgray'
+                        overlayColor: row == tableView.currentIndex ? 'green' : Theme.busyOverlayColor
                         overlayVisible: decoration !== 1 || row == tableView.currentIndex
                         color: (row % 2) == 0 ? evenColor : oddColor
                         MouseArea {
@@ -440,13 +441,13 @@ Rectangle {
                     TextDelegate {
                         height: tableView.delegateHeight
                         implicitHeight: tableView.delegateHeight
-                        property color evenColor: '#e3e3e3'
-                        property color oddColor: '#f3f3f3'
+                        property color evenColor: Theme.rowEvenColor
+                        property color oddColor: Theme.rowOddColor
                         property color redColor: 'red'
                         textFont.pixelSize: 13
                         text: display
 
-                        overlayColor: row == tableView.currentIndex ? 'green' : 'lightgray'
+                        overlayColor: row == tableView.currentIndex ? 'green' : Theme.busyOverlayColor
                         overlayVisible: decoration !== 1 || row == tableView.currentIndex
                         color: (row % 2) == 0 ? evenColor : oddColor
                         MouseArea {
