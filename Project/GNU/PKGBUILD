@@ -10,7 +10,7 @@ license=('BSD-3-Clause')
 source=(${pkgname}_${pkgver}.orig.tar.xz)
 md5sums=('00000000000000000000000000000000')
 arch=('x86_64')
-makedepends=('libzen>=0.4.41' 'libmediainfo>=24.06' 'qt5-base' 'qt5-multimedia' 'qt5-quickcontrols' 'qt5-quickcontrols2' 'qt5-graphicaleffects' 'qt5-svg' 'qt5-xmlpatterns' 'qwt' 'qt5-tools' 'yasm' 'alsa-lib' 'libraw1394' 'libavc1394' 'libiec61883')
+makedepends=('libzen>=0.4.41' 'libmediainfo>=24.11' 'qt5-base' 'qt5-multimedia' 'qt5-quickcontrols' 'qt5-quickcontrols2' 'qt5-graphicaleffects' 'qt5-svg' 'qt5-xmlpatterns' 'qwt' 'qt5-tools' 'yasm' 'alsa-lib' 'libraw1394' 'libavc1394' 'libiec61883')
 
 build() {
     cd "${srcdir}"/dvrescue/dvrescue/Project/GNU/CLI
@@ -45,7 +45,7 @@ build() {
 
 package_dvrescue() {
     pkgdesc="${pkgdesc} (CLI)"
-    depends=('libzen>=0.4.41' 'libmediainfo>=24.06' 'xmlstarlet' 'libraw1394' 'libavc1394' 'libiec61883')
+    depends=('libzen>=0.4.41' 'libmediainfo>=24.11' 'xmlstarlet' 'libraw1394' 'libavc1394' 'libiec61883')
 
     cd "${srcdir}"/dvrescue/dvrescue/Project/GNU/CLI
     make DESTDIR="${pkgdir}" install
