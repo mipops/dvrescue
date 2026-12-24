@@ -8,6 +8,9 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
+        exclude:
+          # macOS jobs disabled: not enough macOS runners at GitHub (remove this entry for enabling them again)
+          - os: macos-latest
       fail-fast: false
     runs-on: ${{ matrix.os }}
     steps:
